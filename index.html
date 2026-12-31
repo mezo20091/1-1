@@ -370,7 +370,7 @@ function ten(){state='ten';let was=0;const f=()=>{const s=Math.ceil((open-now())
 async function hush(){state='hush';say('','');home(2.4,.5);to(W,'G',.42,1.8);await wait(2.7);star()}
 async function star(){if(state==='star')return;state='star';if(W.G>.6)to(W,'G',.5,1.5);W.sx=0;W.sy=.672;W.ss=big();$('star').hidden=false;to(W,'sb',1,2);await wait(.6);if(state==='star')say('شايفة النجمة دي؟','المسيها.',.485)}
 // ---------- she touches it ----------
-async function begin(){if(state!=='star')return;state='write';play();prime();buzz([14,70,26]);say('','');$('star').classList.add('free');
+async function begin(){if(state!=='star')return;state='write';prime();play();setTimeout(again,700);setTimeout(again,2200);buzz([14,70,26]);say('','');$('star').classList.add('free');
   to(W,'sb',2.6,.3).then(()=>to(W,'sb',1.25,1.2));to(W,'ss',1.5*big(),.3).then(()=>to(W,'ss',.62*big(),1.1));ripple(0,H-.10,1);
   const w=Math.min(AS*.86,.66),n=word('بسبوسة',w,.19,.715,.86,'600 200px Lemonada, Rakkas, serif'),SP=3.6,DU=1.7,x0=n.w/2,y0=n.path[0];
   morph(n.to,n.al,n.late,DU,SP);to(W,'G',1,1.6);to(W,'GN',1,4.5);
@@ -400,18 +400,22 @@ $('back').onclick=()=>{if(history.state?.s===at)history.back();else show(at-1,fa
 addEventListener('popstate',e=>{if($('dlg').open)$('dlg').close();show(e.state?.s??0,false)});
 enter.top=()=>{tone(false,'#c4d9d1');btn('يلا بينا',()=>show(1),false,at?300:900)};
 // ---------- the songs: they start with her first touch and follow each other round and round ----------
-const au=new Audio,SIL='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=',songs=[];let si=0,want=false,playing=false,hold=false,vt=0;
+const au=new Audio,SIL='data:audio/wav;base64,'+btoa('RIFF\x44\x03\0\0WAVEfmt \x10\0\0\0\x01\0\x01\0\x40\x1f\0\0\x40\x1f\0\0\x01\0\x08\0data\x20\x03\0\0'+'\x80'.repeat(800)),songs=[];let si=0,want=false,playing=false,hold=false,vt=0;
 function hear(on){playing=on;$('pill').classList.toggle('on',on);$('pill').setAttribute('aria-label',on?'وقّفي الأغنية':'شغّلي الأغنية')}
 function vol(v,ms=900){clearInterval(vt);const a=au.volume,t=Date.now();vt=setInterval(()=>{const k=Math.min(1,(Date.now()-t)/ms);try{au.volume=a+(v-a)*k}catch{}if(k===1)clearInterval(vt)},40)}
 function play(){want=true;if(hold)return;const u=songs[si];if(!u){au.src=SIL;au.play().catch(()=>{});return}if(au.src!==u){au.src=u;au.volume=.02}au.play().then(()=>vol(.9,2200)).catch(()=>hear(false))}
 au.onplay=()=>{if(songs.includes(au.src))hear(true)};au.onpause=()=>hear(false);au.onended=()=>{if(!songs.includes(au.src))return;for(let i=1;i<=songs.length;i++)if(songs[(si+i)%songs.length]){si=(si+i)%songs.length;break}au.currentTime=0;if(want)play()};
+// whatever stops the song (a call, another app, a phone's own rules), it comes back by itself or with her next touch
+const again=()=>{if(want&&!hold&&au.paused&&!document.hidden)play()};
+for(const t of['touchend','click'])addEventListener(t,e=>{if(!e.target.closest?.('#pill'))again()},{capture:true,passive:true});
 $('pill').onclick=()=>{if(playing){want=false;au.pause()}else play()};
 // ---------- his message ----------
 const V=$('vid');let clip=false,watched=false,filmT=0,byItself=0;
-const prime=()=>{try{V.play().catch(()=>{});V.pause()}catch{}}; // her first touch also lets the video start by itself later
-function film(){clearTimeout(filmT);if(!clip){$('fh').textContent='ثواني والفيديو يجهز.';return}if(!V.paused&&!V.ended){V.pause();return}hold=true;vol(0,600);setTimeout(()=>{if(hold)au.pause()},620);V.play().catch(()=>{hold=false;if(want)play()})}
+// Her first touch also lets the video start by itself later. Muted, and before the song: on an iPhone a video that starts with sound stops every other sound.
+const prime=()=>{try{V.muted=true;V.play().catch(()=>{});V.pause()}catch{}};
+function film(){clearTimeout(filmT);if(!clip){$('fh').textContent='ثواني والفيديو يجهز.';return}if(!V.paused&&!V.ended){V.pause();return}hold=true;vol(0,600);setTimeout(()=>{if(hold)au.pause()},620);V.muted=false;V.play().catch(()=>{hold=false;if(want)play()})}
 $('pv').onclick=()=>{if(Date.now()-byItself>1100)film()}; // a tap that comes just as it starts by itself must not stop it
-V.onplaying=()=>{$('cam').classList.add('run');$('msg').classList.add('cine');$('fh').textContent='';$('pill').style.visibility='hidden';tone(true,'#10252c');btn('')};
+V.onplaying=()=>{if(V.muted)return;$('cam').classList.add('run');$('msg').classList.add('cine');$('fh').textContent='';$('pill').style.visibility='hidden';tone(true,'#10252c');btn('')};
 const rest=()=>{$('cam').classList.remove('run')};V.onpause=()=>{if(!V.ended)rest()};
 function bright(){$('msg').classList.remove('cine');$('pill').style.visibility='';if(at===1)tone(false,'#f4e7d8')}
 V.onended=()=>{watched=true;rest();bright();hold=false;if(want)play();love(30);petals(16);btn('يلا نكمّل',()=>show(2),false,1500)};
@@ -419,7 +423,7 @@ enter.msg=()=>{tone(false,'#f4e7d8');bright();if(watched){btn('يلا نكمّل
 leave.msg=()=>{clearTimeout(filmT);V.pause();rest();bright();hold=false;if(want&&!playing)play()};
 // ---------- the lock on the words, photos, songs and the video ----------
 const sha=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(v=>v.toString(16).padStart(2,'0')).join('');
-async function get(f,again=4){try{const r=await fetch(f);if(!r.ok)throw 0;const b=await r.arrayBuffer();return await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12))}catch(e){if(e?.name==='OperationError')throw'link';if(!again)throw'net';await new Promise(r=>setTimeout(r,1500));return get(f,again-1)}}
+async function get(f,again=4){try{const r=await fetch(f+'?810de668938c');if(!r.ok)throw 0;const b=await r.arrayBuffer();return await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12))}catch(e){if(e?.name==='OperationError')throw'link';if(!again)throw'net';await new Promise(r=>setTimeout(r,1500));return get(f,again-1)}}
 const blob=async(f,type)=>URL.createObjectURL(new Blob([await get(f,60)],{type})),shot=async f=>{const u=await blob(f,'image/jpeg'),m=new Image;m.src=u;await m.decode().catch(()=>{});return m};
 let pics=[],pair;
 async function unlock(){const raw=location.hash.slice(1).replace(/-/g,'+').replace(/_/g,'/');if(!raw)throw'link';
@@ -518,7 +522,10 @@ enter.note=()=>{tone(true,'#10252c');if(!$('note').classList.contains('open'))bt
 for(const[s,n]of[['lights',40],['wish',54],['note',46]])for(let i=0;i<n;i++){const e=document.createElement('span'),z=1.4+Math.random()*2;e.className='tw';e.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*(s==='wish'?62:100)}%;width:${z}px;height:${z}px;animation-delay:${-Math.random()*6}s;animation-duration:${3+Math.random()*4}s;opacity:${.35+Math.random()*.6}`;(s==='lights'?document.querySelector('.nt'):$(s)).prepend(e)}
 {const c=document.createElement('canvas');c.width=c.height=150;const x=c.getContext('2d'),m=x.createImageData(150,150);for(let i=0;i<m.data.length;i+=4){m.data[i]=112;m.data[i+1]=74;m.data[i+2]=58;m.data[i+3]=Math.random()*15}x.putImageData(m,0,0);document.documentElement.style.setProperty('--grain',`url(${c.toDataURL()})`)}
 fit();let ow=innerWidth;addEventListener('resize',()=>{fit();lay2();if(innerWidth!==ow||Math.abs(cs.clientHeight/cs.clientWidth-1/AS)>.02){ow=innerWidth;const was=state;fitScene();if(was!=='write'&&was!=='dawn'&&was!=='day'&&was!=='ten')home(.01,0)}});
-let nap=false;document.addEventListener('visibilitychange',()=>{if(document.hidden){wake=0;nap=playing;au.pause();V.pause()}else{if((state==='lock'||state==='ten')&&open===MIDNIGHT)sync();if(nap&&want&&!hold)play()}});
+// A fix uploaded while she waits reaches a page that is already open: it opens itself again, once for each new version and never in the last minute.
+async function fresh(){if(state!=='lock'||open-now()<6e4)return;try{const r=await fetch('v.txt?t='+Date.now(),{cache:'no-store'}),v=r.ok?(await r.text()).trim():'';if(/^[0-9a-f]{12}$/.test(v)&&v!=='810de668938c'&&sessionStorage.up!==v&&state==='lock'){sessionStorage.up=v;location.reload()}}catch{}}
+setInterval(fresh,12e4);
+let nap=false;document.addEventListener('visibilitychange',()=>{if(document.hidden){wake=0;nap=playing;au.pause();V.pause()}else{fresh();if((state==='lock'||state==='ten')&&open===MIDNIGHT)sync();if(nap&&want&&!hold)play()}});
 try{history.replaceState({s:0},'');navigator.mediaSession.metadata=new MediaMetadata({title:'ليكي إنتي'})}catch{}
 // ---------- go ----------
 (async()=>{fitScene();for(let i=0;i<N;i++){pb[i*2]=base[i*2];pb[i*2+1]=base[i*2+1];pq[i*3+2]=0}W.K=9;home(3.5,1.5);requestAnimationFrame(loop);
